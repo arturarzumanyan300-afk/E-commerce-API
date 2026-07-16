@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum Role {
+  USER
+  ADMIN
+}
+
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+
+model User {
+
+  id Int @id @default(autoincrement())
+
+  email String @unique
+
+  password String
+
+  role Role @default(USER)
+
+
+  cart Cart?
+
+  orders Order[]
+
+
+  createdAt DateTime @default(now())
+}
+
+
+
+model Category {
+
+  id Int @id @default(autoincrement())
+
+
+  name String @unique
+
+
+  products Product[]
+
+}
+
+
+
+model Product {
+
+  id Int @id @default(autoincrement())
+
+
+  title String
+
+  description String
+
+
+  price Float
+
+
+  categoryId Int
+
+
+  category Category @relation(fields:[categoryId],references:[id])
+
+
+  cartItems CartItem[]
+
+  orderItems OrderItem[]
+
+
+  createdAt DateTime @default(now())
+
+}
+
+
+
+model Cart {
+
+  id Int @id @default(autoincrement())
+
+
+  userId Int @unique
+
+
+  user User @relation(fields:[userId],references:[id])
+
+
+  items CartItem[]
+
+}
+
+
+
+model CartItem {
+
+  id Int @id @default(autoincrement())
+
+
+  quantity Int @default(1)
+
+
+  cartId Int
+
+  productId Int
+
+
+  cart Cart @relation(fields: [cartId],references: [id])
+
+
+  product Product @relation(fields:[productId],references:[id])
+
+}
+
+
+
+model Order {
+
+  id Int @id @default(autoincrement())
+
+
+  status OrderStatus @default(PENDING)
+
+
+  total Decimal
+
+
+  userId Int
+
+
+  user User @relation(fields:[userId],references:[id])
+
+
+  items OrderItem[]
+
+
+  createdAt DateTime @default(now())
+
+}
+
+
+
+model OrderItem {
+
+  id Int @id @default(autoincrement())
+
+
+  quantity Int
+
+
+  price Decimal
+
+
+  orderId Int
+
+  productId Int
+
+
+  order Order @relation(fields:[orderId],references:[id])
+
+
+  product Product @relation(fields:[productId],references:[id])
+
+}
